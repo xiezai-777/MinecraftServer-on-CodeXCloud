@@ -2,7 +2,7 @@
 
 在 Codex Cloud（Linux + Java 25）上部署 **Minecraft Java 26.3** 服务端，配合 VPS 的 SSH 本地端口转发对外联机
 
-## 架构
+## 目前我所用的架构
 
 ```mermaid
 flowchart LR
@@ -45,9 +45,3 @@ python3 -B -m unittest discover -s tests -v
 ![桌面端进服截图](screenshots/03-desktop.png)
 
 </details>
-
-## 注意事项
-
-- 与 OpenAI、Mojang、Microsoft 无关，部署前确认平台条款并遵守 [Minecraft EULA](https://aka.ms/MinecraftEULA)
-- 云端沙盒可能随时休眠或回收，别把唯一存档留在里面
-- [scripts/backup-offline.sh](scripts/backup-offline.sh) 只支持停服后跑，别直接丢进定时任务
