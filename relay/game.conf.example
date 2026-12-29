@@ -1,0 +1,13 @@
+Host relay-game
+    User agent
+    Port 22
+    ProxyCommand /absolute/path/to/codex tcp-tunnel --environment-id REPLACE_WITH_ENVIRONMENT_ID --port 22
+    LocalForward 127.0.0.1:25565 127.0.0.1:25565
+    StrictHostKeyChecking yes
+    UserKnownHostsFile ~/.config/minecraft-relay/known_hosts-game
+    BatchMode yes
+    ExitOnForwardFailure yes
+    ServerAliveInterval 30
+    ServerAliveCountMax 3
+    ConnectTimeout 30
+    ForwardAgent no

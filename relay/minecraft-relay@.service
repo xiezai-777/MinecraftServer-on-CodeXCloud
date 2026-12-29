@@ -1,0 +1,17 @@
+[Unit]
+Description=Minecraft SSH relay %i
+After=network-online.target
+StartLimitIntervalSec=300
+StartLimitBurst=8
+
+[Service]
+Type=exec
+User=mcrelay
+ExecStart=/usr/bin/ssh -NT -F /home/mcrelay/.config/minecraft-relay/%i.conf relay-%i
+Restart=always
+RestartSec=45
+UMask=0077
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target
