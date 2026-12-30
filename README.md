@@ -1,31 +1,38 @@
 # MinecraftServer-on-CodeXCloud
 
-在 Codex Cloud 上跑 Minecraft Java 服务端，用 VPS 的 SSH 本地端口转发和朋友异地联机
+在 Codex Cloud 上部署 Minecraft Java 服务端，通过 VPS 的 SSH 本地端口转发提供公网入口。仓库包含进程守护、状态查询、控制台、停服备份脚本和 systemd 转发模板。
 
-第一次开的是原版 26.3（Java 25），后来换了 Fabric 1.21.1（Java 21），另开了个新世界。仓库里的开服步骤和启动示例还是按原版 26.3 写的
+## 部署环境
 
-第一次让朋友试服，他发来一张「身份验证服务器目前处于宕机状态」的截图。我正准备去查隧道，低头一看，服务端日志里连他游戏名都有了（
-
-最后给 Java 配了代理和证书，他就进去了。遇到同款报错可以先看[正版验证与代理](docs/正版验证与代理.md)，能正常进服的直接跳过
+| 用途 | 服务端 | Java | 说明 |
+| --- | --- | --- | --- |
+| 仓库部署示例 | Minecraft 原版 26.3 | 25 | [开服笔记](docs/开服笔记.md)和启动脚本以此版本为准 |
+| 当前实例 | Fabric 1.21.1 | 21 | 使用新建世界，启动方式见 [Fabric 配置](docs/正版验证与代理.md#5-fabric-与其他加载器) |
 
 <details>
-<summary>后来 Fabric 服装了哪些模组？</summary>
+<summary>Fabric 1.21.1 服务端模组</summary>
 
-Lithium、FerriteCore、Krypton、ModernFix、Noisium、ServerCore，另外装了 spark 看性能，还有 Fabric API。这个组合只在我这套 1.21.1 环境用过，仓库没打包模组和存档
+- **性能优化**　Lithium、FerriteCore、Krypton、ModernFix、Noisium、ServerCore
+- **性能分析**　spark
+- **依赖**　Fabric API
+
+仓库不包含模组文件或世界存档。
 
 </details>
 
-## 目前我所用的架构
+## 运行架构
 
 ```mermaid
 flowchart LR
     P["玩家客户端"] -->|"域名 · TCP 25565"| V["VPS (systemd)"]
     V -->|"SSH LocalForward"| C["Codex Cloud · Fabric 1.21.1"]
     W["watchdog.sh"] -->|"进程守护 / 巡检"| C
-    C -.->|"每 6h 拉取"| V
-    V -.->|"开机补传"| D["Windows · Q 盘"]
+    C -.->|"VPS 每 6 小时拉取"| V
+    V -.->|"Windows 登录后及每 30 分钟补传"| D["Windows · Q 盘"]
     D -.->|"OpenList + rclone"| Q["夸克网盘"]
 ```
+
+实线表示游戏连接和进程管理，虚线表示当前实例的异地备份流程。仓库提供停服备份脚本，在线备份与补传流程见[转发与备份](docs/转发与备份.md)。
 
 ## 文件说明
 
@@ -38,23 +45,23 @@ flowchart LR
 | [scripts/console.py](scripts/console.py) | 通过 `console.fifo` 向 Watchdog 托管的进程发单行指令 |
 | [scripts/backup-offline.sh](scripts/backup-offline.sh) | 停服打包 `world/`，输出 `SHA256SUMS` 和 `READY` 标记 |
 | [relay/minecraft-relay@.service](relay/minecraft-relay@.service) | VPS 多实例 SSH 转发 `systemd` 模板 |
-| [relay/game.conf.example](relay/game.conf.example) | OpenSSH `LocalForward` 配置示例，默认绑回环 |
-| [docs/开服笔记.md](docs/开服笔记.md) | 服务端部署、Watchdog 运维、状态表与停服步骤 |
-| [docs/转发与备份.md](docs/转发与备份.md) | VPS 转发配置、多实例、排障与备份恢复 |
-| [tests/](tests/) | 守护与工具脚本的本地单元测试，本地模拟环境 |
+| [relay/game.conf.example](relay/game.conf.example) | OpenSSH `LocalForward` 配置示例，默认监听回环地址 |
+| [tests/](tests/) | Watchdog、认证适配器和工具脚本的本地测试 |
 
 ## 文档与测试
 
-- 云端部署与运维 [docs/开服笔记.md](docs/开服笔记.md)
-- SSH 转发与备份 [docs/转发与备份.md](docs/转发与备份.md)
-- 本地测试
+- [开服笔记](docs/开服笔记.md) — 环境准备、首次启动和 Watchdog 运维
+- [转发与备份](docs/转发与备份.md) — SSH 隧道、多实例配置与存档恢复
+- [正版验证与代理](docs/正版验证与代理.md) — 排查 `Authentication servers are down`，检测 Java 出站连接与 TLS 证书链
+
+在仓库根目录运行本地测试
 
 ```bash
 python3 -B -m unittest discover -s tests -v
 ```
 
 <details>
-<summary>实测截图</summary>
+<summary>原版 26.3 联机截图</summary>
 
 ![桌面端进服截图](screenshots/03-desktop.png)
 
